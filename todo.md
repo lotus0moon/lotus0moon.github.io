@@ -1,6 +1,10 @@
 - add:
-  weather-adopting theme
+  - weather-adopting theme
+  - correction book
+  - better friends section
 - rebuild:
   -Baidu Tongji
+  - valine?waline?
 - decorate:
-  -mimic cosine's blog
+  - mimic cosine's blog
+  - change main font
