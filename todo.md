@@ -2,9 +2,11 @@
   - weather-adopting theme
   - correction book
   - better friends section
+  - VIBE section
 - rebuild:
   -Baidu Tongji
   - valine?waline?
 - decorate:
-  - mimic cosine's blog
+  - 图片圆角+阴影
   - change main font
+  - mimic cosine's blog
