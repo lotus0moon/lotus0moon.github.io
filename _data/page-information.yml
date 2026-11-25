@@ -14,6 +14,10 @@ archive:
 gallery:
   description: 「没有记录 就没有发生」
   header-img: img/gallery-bg-bread.jpg
+#CorBook
+CorBool:
+  description: 「错误之柜」
+  header-img: img/CorBook-bg.webp
 404:
   description: 你来到了没有知识的荒原 :(
   header-img: img/404-bg.jpg
