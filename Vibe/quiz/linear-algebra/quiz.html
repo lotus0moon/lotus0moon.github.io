@@ -119,6 +119,20 @@
   .offline-tip{margin:0 0 12px;padding:9px 12px;border-radius:10px;font-size:12.5px;
     background:color-mix(in srgb, var(--warn) 12%, var(--card));color:var(--warn);
     border:1px solid color-mix(in srgb, var(--warn) 32%, transparent);}
+  .filters{margin:-2px 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;
+    background:color-mix(in srgb, var(--card) 72%, var(--bg));display:none;}
+  .filters.on{display:block;}
+  .frow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 7px;}
+  .frow:last-of-type{margin-bottom:0;}
+  .fname{font-size:11.5px;color:var(--muted);flex:0 0 48px;letter-spacing:.04em;}
+  .fchip{font-size:12.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);
+    background:var(--card);cursor:pointer;color:var(--ink);font:inherit;font-size:12.5px;}
+  .fchip:hover{border-color:var(--brand);color:var(--brand);}
+  .fchip.on{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .fchip em{font-style:normal;opacity:.55;margin-left:4px;font-size:11px;}
+  .fsum{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin-top:9px;}
+  .fsum b{color:var(--ink);font-variant-numeric:tabular-nums;}
+  .fsum button{padding:3px 9px;font-size:12px;border-radius:8px;}
   @media (max-width:420px){
     .qtext{font-size:15.5px;} .opt{font-size:15px;padding:10px 11px;} .card{padding:15px 12px;}
     .stats{gap:9px;font-size:11.5px;} h1{font-size:15px;}
@@ -145,8 +159,11 @@
         <button id="btnWrong" class="ghost" title="只保留做错的题">只做错题</button>
         <button id="btnUnseen" class="ghost" title="只保留没做过的题">未做</button>
         <button id="btnReset" class="ghost" title="清除全部作答记录">重置</button>
+        <button id="btnFilter" class="ghost" title="按知识点/难度筛题">筛选</button>
         <button id="btnGrid" class="ghost" title="题号导航（G）">题号</button>
       </div>
+
+      <div class="filters" id="filters" aria-label="标签筛选"></div>
 
       <div id="emptyTip" class="empty" style="display:none"></div>
 
@@ -220,6 +237,71 @@
   var shuffled = null;              // 乱序的 id 顺序
   var view = [];
   var idx = 0;
+  var activeTags = loadTags();
+
+  // ---------- 标签（不在题面展示，只用于筛题）----------
+  function loadTags(){
+    try {
+      var raw = localStorage.getItem(KEY + '.tags');
+      var a = raw ? JSON.parse(raw) : [];
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function saveTags(){
+    try { localStorage.setItem(KEY + '.tags', JSON.stringify(activeTags)); } catch (e) {}
+  }
+  function hasTag(q, t){ return (q.tags || []).indexOf(t) !== -1; }
+  function tagOk(q){
+    if (!activeTags.length) return true;
+    var facets = META.tagFacets || [];
+    for (var i = 0; i < facets.length; i++) {
+      var on = facets[i].values.filter(function(v){ return activeTags.indexOf(v) >= 0; });
+      if (!on.length) continue;
+      var hit = false;
+      for (var j = 0; j < on.length; j++) if (hasTag(q, on[j])) { hit = true; break; }
+      if (!hit) return false;
+    }
+    return true;
+  }
+  function countTag(t){
+    var n = 0;
+    for (var i = 0; i < ALL.length; i++) if (hasTag(ALL[i], t)) n++;
+    return n;
+  }
+  function toggleTag(t){
+    var i = activeTags.indexOf(t);
+    if (i >= 0) activeTags.splice(i, 1); else activeTags.push(t);
+    saveTags(); rebuild();
+  }
+  function buildFilters(){
+    var box = document.getElementById('filters');
+    if (!box) return;
+    var facets = META.tagFacets || [];
+    var html = '';
+    facets.forEach(function(f){
+      html += '<div class="frow"><span class="fname">' + f.label + '</span>';
+      f.values.forEach(function(v){
+        var n = countTag(v);
+        var on = activeTags.indexOf(v) >= 0 ? ' on' : '';
+        html += '<button type="button" class="fchip' + on + '" data-tag="' + v + '">' +
+                v + (n ? '<em>' + n + '</em>' : '') + '</button>';
+      });
+      html += '</div>';
+    });
+    html += '<div class="fsum"><span>匹配 <b>' + view.length + '</b> 题</span>' +
+            '<button type="button" class="ghost" data-clear="1">清空筛选</button></div>';
+    box.innerHTML = html;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-tag]'), function(b){
+      b.onclick = function(){ toggleTag(b.getAttribute('data-tag')); };
+    });
+    var clr = box.querySelector('[data-clear]');
+    if (clr) clr.onclick = function(){ activeTags = []; saveTags(); rebuild(); };
+  }
+  function toggleFilterPanel(){
+    var box = document.getElementById('filters');
+    if (!box) return;
+    box.classList.toggle('on');
+  }
 
   function loadStore(){
     try {
@@ -271,6 +353,7 @@
   // ---------- 题组 ----------
   function baseList(){
     var list = ALL;
+    if (activeTags.length) list = list.filter(tagOk);
     if (paper !== 'all') list = list.filter(function(q){ return q.paper === paper; });
     if (mode === 'wrong') list = list.filter(function(q){ return isDone(q) && !isRight(q); });
     if (mode === 'unseen') list = list.filter(function(q){ return !isDone(q); });
@@ -296,6 +379,7 @@
       for (var i = 0; i < view.length; i++) if (view[i].id === cur) { idx = i; break; }
     }
     if (idx > view.length - 1) idx = Math.max(0, view.length - 1);
+    buildFilters();
     render();
   }
 
@@ -539,6 +623,7 @@
     saveStore();
     rebuild();
   };
+  document.getElementById('btnFilter').onclick = toggleFilterPanel;
   document.getElementById('btnGrid').onclick = openDrawer;
   document.getElementById('btnCloseDrawer').onclick = closeDrawer;
   document.getElementById('mask').onclick = closeDrawer;
