@@ -7,7 +7,7 @@ subtitle: Ionization Equilibrium of Weak Acid and Base
 date: 2023-10-24
 author: Lotus Moon
 header-img: img/post-bg-periodictable.jpg
-mathjax: true
+LaTeX: true
 tags:
   - Chemistry
   - Equilibrium

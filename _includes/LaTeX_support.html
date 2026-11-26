@@ -1,0 +1,46 @@
+<!-- updated to mathjax4 by Lotus Moon -->
+<!-- <script>
+window.MathJax = {
+  tex: {
+    tags: 'ams',
+    inlineMath: {'[+]': [['$', '$']]},
+    displayMath: {'[+]': [['$$', '$$']]},
+    processEscapes: true
+  },
+  svg: {
+    fontCache: 'global'
+  }
+};
+</script>
+<script id="MathJax-script" deter
+  src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script> -->
+
+<!-- Lotus Moon added KaTeX to render LaTeX: faster, more elegant -->
+<!-- 由于katex要求katex.min.css与其fonts必须在同一目录，故如此设计 -->
+<link rel="stylesheet" href="/katex/katex.min.css">
+<script defer src="/katex/katex.min.js"></script>
+<!-- To automatically render math in text elements, include the auto-render extension: -->
+<script defer src="/katex/auto-render.min.js"
+  onload="
+  const katexcontainer = document.querySelector('article');//选择第一个article tag的元素
+  renderMathInElement(katexcontainer, 
+  {delimiters: [
+    {left: '$$', right: '$$', display: true},
+    {left: '$', right: '$', display: false}, // 开启 $...$ 行内
+    {left: '\\[', right: '\\]', display: true},
+    {left: '\\(', right: '\\)', display: false}
+  ],
+  throwOnError: false
+});
+katexcontainer.classList.add('math-ready');"></script>
+
+<style>
+  article{
+    /* get raid of FOUC completely */
+    /* possible beautifier */
+    visibility:hidden;
+  }
+  article.math-ready{
+    visibility:visible;
+  }
+</style>
