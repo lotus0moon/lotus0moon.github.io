@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>「汤晴玥」奶龙形态切换实录</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='52' r='44' fill='%23ffd93b'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap"
+    />
+    <style>
+      /* 导入玄宗体 */
+      @import url("https://fontsapi.zeoseven.com/970/main/result.css");
+      /* 导入 WQSXT 字体（用于祝福语） */
+      @import url("https://fontsapi.zeoseven.com/258/main/result.css");
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --red: #e02020;
+        --gold: #ffd76a;
+        --ink: #ffffff;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: #05050a;
+        color: var(--ink);
+        font-family:
+          "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-weight: normal;
+        display: flex;
+        justify-content: center;
+        padding: 24px 14px 30px;
+        min-height: 100vh;
+        overflow-x: hidden;
+        position: relative;
+      }
+
+      /* ===== 会呼吸的背景光晕 ===== */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: -30%;
+        z-index: -2;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            closest-side at 22% 26%,
+            rgba(224, 32, 32, 0.28),
+            transparent 70%
+          ),
+          radial-gradient(
+            closest-side at 78% 72%,
+            rgba(255, 215, 106, 0.22),
+            transparent 70%
+          ),
+          radial-gradient(
+            closest-side at 52% 52%,
+            rgba(120, 80, 255, 0.2),
+            transparent 70%
+          );
+        filter: blur(8px);
+        animation: bgDrift 22s ease-in-out infinite alternate;
+      }
+
+      @keyframes bgDrift {
+        0% {
+          transform: translate3d(-4%, -3%, 0) scale(1);
+        }
+        50% {
+          transform: translate3d(3%, 4%, 0) scale(1.1);
+        }
+        100% {
+          transform: translate3d(-2%, 2%, 0) scale(1.03);
+        }
+      }
+
+      /* ===== 星星背景 ===== */
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-image:
+          radial-gradient(
+            2px 2px at 40px 60px,
+            rgba(255, 255, 255, 0.9),
+            transparent 50%
+          ),
+          radial-gradient(
+            1.6px 1.6px at 130px 30px,
+            rgba(255, 215, 106, 0.9),
+            transparent 50%
+          ),
+          radial-gradient(
+            1.8px 1.8px at 200px 140px,
+            rgba(255, 255, 255, 0.75),
+            transparent 50%
+          ),
+          radial-gradient(
+            1.4px 1.4px at 90px 190px,
+            rgba(255, 150, 150, 0.85),
+            transparent 50%
+          );
+        background-size: 260px 220px;
+        opacity: 0.5;
+        animation: twinkle 5s ease-in-out infinite alternate;
+      }
+
+      @keyframes twinkle {
+        from {
+          opacity: 0.22;
+        }
+        to {
+          opacity: 0.85;
+        }
+      }
+
+      /* ===== 飘浮光点层 ===== */
+      .floaters {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .floater {
+        position: absolute;
+        bottom: -80px;
+        width: var(--s);
+        height: var(--s);
+        border-radius: 50%;
+        background: radial-gradient(circle, var(--c), transparent 70%);
+        filter: blur(1px);
+        opacity: 0;
+        animation: floatUp var(--d) linear var(--delay) infinite;
+      }
+
+      @keyframes floatUp {
+        0% {
+          transform: translate3d(0, 0, 0) scale(0.7);
+          opacity: 0;
+        }
+        12% {
+          opacity: 0.85;
+        }
+        88% {
+          opacity: 0.5;
+        }
+        100% {
+          transform: translate3d(var(--dx), -115vh, 0) scale(1.3);
+          opacity: 0;
+        }
+      }
+
+      /* ===== 蛋糕雨层 ===== */
+      .cake-rain {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .cake-drop {
+        position: absolute;
+        top: -80px;
+        line-height: 1;
+        pointer-events: none;
+        user-select: none;
+        will-change: transform, opacity;
+        filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.45));
+        animation-name: cakeFall;
+        animation-timing-function: linear;
+        animation-fill-mode: forwards;
+      }
+
+      @keyframes cakeFall {
+        0% {
+          transform: translate(0, 0) rotate(0deg) scale(0.85);
+          opacity: 0;
+        }
+        8% {
+          opacity: 1;
+        }
+        50% {
+          transform: translate(calc(var(--dx) * 0.6), 55vh)
+            rotate(calc(var(--rot) * 0.45)) scale(1);
+        }
+        85% {
+          opacity: 0.95;
+        }
+        100% {
+          transform: translate(var(--dx), 115vh) rotate(var(--rot)) scale(1);
+          opacity: 0;
+        }
+      }
+
+      .poster {
+        width: 100%;
+        max-width: 971px;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* ===== 标题区 ===== */
+      .header {
+        text-align: center;
+        padding: 6px 4px 18px;
+      }
+
+      .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      /* 仅让大字标题使用玄宗体 */
+      .title-what,
+      .title-birthday,
+      .title-main {
+        font-family:
+          "XuanZongTi", "Ma Shan Zheng", "Noto Serif SC", "STKaiti", "KaiTi",
+          serif;
+        font-weight: normal;
+      }
+
+      .title-what {
+        font-size: clamp(44px, 10vw, 84px);
+        line-height: 1;
+        letter-spacing: 2px;
+        color: #fff;
+        transform: skew(-4deg);
+        text-shadow: 0 2px 0 rgba(255, 255, 255, 0.15);
+        opacity: 0;
+        animation: fadeInDown 0.6s ease-out 0.1s forwards;
+      }
+
+      .title-birthday {
+        font-size: clamp(20px, 4.2vw, 34px);
+        padding-top: 10px;
+        white-space: nowrap;
+        color: var(--gold);
+        text-shadow: 0 0 16px rgba(255, 215, 106, 0.55);
+        opacity: 0;
+        animation: fadeInDown 0.6s ease-out 0.3s forwards;
+      }
+
+      @keyframes fadeInDown {
+        from {
+          opacity: 0;
+          transform: translateY(-15px) skew(-4deg);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) skew(-4deg);
+        }
+      }
+
+      .title-main {
+        font-size: clamp(38px, 8.5vw, 72px);
+        line-height: 1.1;
+        margin-top: 2px;
+        letter-spacing: 2px;
+        transform: skew(-4deg);
+        min-height: 1.2em;
+      }
+
+      .title-main .white {
+        color: #fff;
+        text-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+      }
+
+      .title-main .red {
+        color: var(--red);
+        text-shadow: 0 0 20px rgba(224, 32, 32, 0.6);
+      }
+
+      /* 逐字弹跳入场 */
+      .title-main > span:not(.cursor),
+      .subtitle > span:not(.cursor) {
+        display: inline-block;
+        animation: charPop 0.36s cubic-bezier(0.2, 1.5, 0.5, 1) both;
+      }
+
+      @keyframes charPop {
+        from {
+          opacity: 0;
+          transform: translateY(12px) scale(0.6);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .subtitle {
+        margin-top: 14px;
+        font-size: clamp(15px, 3vw, 22px);
+        letter-spacing: 1px;
+        color: #eee;
+        min-height: 1.5em;
+      }
+
+      /* ===== 打字机光标 ===== */
+      .cursor {
+        display: inline-block;
+        width: 3px;
+        height: 0.9em;
+        background-color: var(--red);
+        margin-left: 4px;
+        vertical-align: -0.1em;
+        animation: blink 0.8s infinite;
+      }
+
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+      }
+
+      /* ===== 九宫格布局 ===== */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px 22px;
+        margin-top: 10px;
+        align-items: start;
+      }
+
+      .card {
+        text-align: center;
+        opacity: 0;
+        transform: translateY(20px);
+        transition:
+          opacity 0.6s ease,
+          transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+        cursor: pointer;
+      }
+
+      .card.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .card.center-card.show {
+        transform: translateY(0) scale(1.2);
+        z-index: 10;
+        position: relative;
+      }
+
+      /* 悬停：抬起来 + 发光 */
+      .card.show:hover {
+        transform: translateY(-8px) scale(1.03);
+      }
+
+      .card.center-card.show:hover {
+        transform: translateY(-6px) scale(1.24);
+      }
+
+      /* ===== 图片翻转 ===== */
+      .pic {
+        border: 3px solid #fff;
+        background: #000;
+        aspect-ratio: 1/0.94;
+        margin-bottom: 14px;
+        position: relative;
+        perspective: 1200px;
+        border-radius: 4px;
+        transition:
+          box-shadow 0.35s ease,
+          border-color 0.35s ease;
+      }
+
+      .card:hover .pic {
+        border-color: var(--gold);
+        box-shadow:
+          0 0 26px rgba(255, 215, 106, 0.5),
+          0 14px 34px rgba(0, 0, 0, 0.65);
+      }
+
+      .pic-flipper {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transition: transform 0.8s cubic-bezier(0.4, 0.2, 0.2, 1);
+        transform-style: preserve-3d;
+      }
+
+      .card.flipped .pic-flipper {
+        transform: rotateY(180deg);
+      }
+
+      .pic-front,
+      .pic-back {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        border-radius: 1px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .pic-front img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.6s ease;
+      }
+
+      .card:hover .pic-front img {
+        transform: scale(1.06);
+      }
+
+      .pic-back {
+        transform: rotateY(180deg);
+        background: linear-gradient(135deg, #1a1a1a, #050505);
+        padding: 10px;
+        text-align: center;
+        /* 未翻转时背面不接收点击，避免误触链接 */
+        pointer-events: none;
+      }
+
+      .card.flipped .pic-back {
+        pointer-events: auto;
+      }
+
+      /* 生日模式 */
+      .card.birthday .pic {
+        border: 3px solid var(--gold);
+        box-shadow:
+          0 0 20px 5px rgba(255, 190, 60, 0.6),
+          inset 0 0 12px rgba(255, 190, 60, 0.3);
+        animation: goldPulse 2.5s infinite alternate;
+      }
+
+      @keyframes goldPulse {
+        0% {
+          box-shadow:
+            0 0 15px 3px rgba(255, 190, 60, 0.4),
+            inset 0 0 10px rgba(255, 190, 60, 0.2);
+        }
+        100% {
+          box-shadow:
+            0 0 32px 9px rgba(255, 190, 60, 0.85),
+            inset 0 0 20px rgba(255, 190, 60, 0.45);
+        }
+      }
+
+      .badge {
+        position: absolute;
+        top: 12px;
+        right: -10px;
+        background: var(--red);
+        color: #fff;
+        font-family: "Noto Serif SC", serif;
+        font-weight: 900;
+        font-size: 14px;
+        padding: 4px 10px;
+        transform: rotate(15deg);
+        box-shadow: 0 2px 8px rgba(224, 32, 32, 0.6);
+        z-index: 2;
+        animation: badgeBob 1.8s ease-in-out infinite alternate;
+      }
+
+      @keyframes badgeBob {
+        from {
+          transform: rotate(15deg) translateY(0);
+        }
+        to {
+          transform: rotate(11deg) translateY(-4px);
+        }
+      }
+
+      /* ===== 背面文字（加大 + 流光 + 多行，使用 WQSXT 字体） ===== */
+      .blessing-text {
+        font-family:
+          "WQSXT-46231", "Ma Shan Zheng", "Noto Serif SC", "STKaiti", "KaiTi",
+          serif !important;
+        font-weight: normal;
+        font-size: 2vw !important;
+        line-height: 1.35;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        white-space: pre-line;
+        width: 100%;
+        height: 75%;
+        overflow: hidden;
+        padding: 0 6px;
+        letter-spacing: 1px;
+
+        background: linear-gradient(
+          90deg,
+          #ff9a9e,
+          #fecfef,
+          #a18cd1,
+          #fbc2eb,
+          #8fd3f4,
+          #84fab0,
+          #ff9a9e
+        );
+        background-size: 300% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        color: transparent;
+        animation: rainbowFlow 3s linear infinite;
+      }
+
+      @keyframes rainbowFlow {
+        0% {
+          background-position: 0% 50%;
+        }
+        100% {
+          background-position: 300% 50%;
+        }
+      }
+
+      .surprise-link {
+        display: inline-block;
+        background: var(--red);
+        color: #fff;
+        text-decoration: none;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 14px;
+        transition:
+          background 0.3s,
+          transform 0.2s,
+          box-shadow 0.3s;
+        position: relative;
+        z-index: 5;
+        margin-top: auto;
+        margin-bottom: 10px;
+        box-shadow: 0 0 0 rgba(224, 32, 32, 0.6);
+      }
+
+      .surprise-link:hover {
+        background: #ff3333;
+        transform: scale(1.08);
+        box-shadow: 0 0 18px rgba(255, 60, 60, 0.85);
+      }
+
+      /* ===== 翻转时的小烟花 ===== */
+      .burst-dot {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        margin: -4px 0 0 -4px;
+        border-radius: 50%;
+        left: 50%;
+        top: 50%;
+        pointer-events: none;
+        z-index: 30;
+        animation: burstOut 0.85s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+      }
+
+      @keyframes burstOut {
+        0% {
+          transform: translate(0, 0) scale(0.3);
+          opacity: 1;
+        }
+        100% {
+          transform: translate(var(--tx), var(--ty)) scale(1.15);
+          opacity: 0;
+        }
+      }
+
+      /* ===== 点击冒彩条（360° 环形发射） ===== */
+      .confetti-piece {
+        position: fixed;
+        left: 0;
+        top: 0;
+        pointer-events: none;
+        z-index: 9999;
+        border-radius: 1px;
+        will-change: transform, opacity;
+        animation-name: confettiFly;
+        animation-timing-function: cubic-bezier(0.18, 0.72, 0.28, 1);
+        animation-fill-mode: forwards;
+      }
+
+      @keyframes confettiFly {
+        /* 0-62%：向四面八方均匀飞出（360°） */
+        0% {
+          transform: translate(-50%, -50%) rotate(0deg) scale(0.6);
+          opacity: 1;
+        }
+        62% {
+          transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty)))
+            rotate(calc(var(--rot) * 0.6)) scale(1);
+          opacity: 1;
+        }
+        /* 62-100%：受重力影响向下坠落并淡出 */
+        100% {
+          transform: translate(calc(-50% + var(--tx2)), calc(-50% + var(--ty2)))
+            rotate(var(--rot)) scale(0.5);
+          opacity: 0;
+        }
+      }
+
+      /* ===== 正面下方文字（强制锁定字体） ===== */
+      .card h2 {
+        font-family:
+          "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif !important;
+        font-weight: 700;
+        font-size: clamp(18px, 3.2vw, 26px);
+        line-height: 1.25;
+        margin-bottom: 8px;
+        color: #fff;
+        transition:
+          color 0.3s ease,
+          text-shadow 0.3s ease;
+      }
+
+      .card.show:hover h2 {
+        color: var(--gold);
+        text-shadow: 0 0 14px rgba(255, 215, 106, 0.6);
+      }
+
+      .card.birthday h2 {
+        color: var(--gold);
+        text-shadow: 0 0 8px rgba(255, 215, 106, 0.5);
+        font-size: clamp(22px, 4vw, 32px);
+      }
+
+      .card p {
+        font-family:
+          "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: clamp(12px, 2.3vw, 15px);
+        line-height: 1.6;
+        color: #eee;
+        letter-spacing: 0.5px;
+      }
+
+      .card p.code {
+        font-family: "Consolas", "Menlo", "Courier New", monospace !important;
+        font-size: clamp(11px, 2vw, 14px);
+        line-height: 1.7;
+      }
+
+      /* ===== 底部 ===== */
+      .footer {
+        margin-top: 40px;
+        padding-top: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: clamp(14px, 2.6vw, 18px);
+        color: #eee;
+      }
+
+      .footer img {
+        width: clamp(34px, 6vw, 46px);
+        height: auto;
+        display: block;
+        animation: iconSpin 6s ease-in-out infinite;
+      }
+
+      @keyframes iconSpin {
+        0%,
+        100% {
+          transform: rotate(-8deg) scale(1);
+        }
+        50% {
+          transform: rotate(8deg) scale(1.1);
+        }
+      }
+
+      /* 移动端适配 */
+      @media (max-width: 768px) {
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 24px 16px;
+        }
+        .card.center-card {
+          grid-column: span 2;
+          width: 70%;
+          margin: 0 auto;
+        }
+        .card.center-card.show {
+          transform: translateY(0) scale(1.1);
+        }
+        .card.center-card.show:hover {
+          transform: translateY(-6px) scale(1.13);
+        }
+      }
+
+      @media (max-width: 480px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .card.center-card {
+          grid-column: span 1;
+          width: 100%;
+        }
+        .card.center-card.show {
+          transform: translateY(0) scale(1.05);
+        }
+        .card.center-card.show:hover {
+          transform: translateY(-6px) scale(1.07);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="poster">
+      <header class="header">
+        <div class="header-top">
+          <div class="title-what">什么？！</div>
+          <div class="title-birthday">今天寿星</div>
+        </div>
+        <div class="title-main" id="title-container"></div>
+        <div class="subtitle" id="subtitle-container"></div>
+      </header>
+
+      <section class="grid" id="card-grid">
+        <!-- 1 -->
+        <div class="card">
+          <div class="pic">
+            <div class="pic-flipper">
+              <div class="pic-front">
+                <img src="./1.png" alt="温柔模式" />
+              </div>
+              <div class="pic-back">
+                <p class="blessing-text"></p>
+                <a href="#" target="_blank" class="surprise-link"
+                  >🎁 查收惊喜</a
+                >
+              </div>
+            </div>
+          </div>
+          <h2>温柔模式</h2>
+          <p>出现频率很高，<br />且杀伤力稳定</p>
+        </div>
+
+        <!-- 2 -->
+        <div class="card">
+          <div class="pic">
+            <div class="pic-flipper">
+              <div class="pic-front">
+                <img src="./2.png" alt="宿舍生物多样性拓展者" />
+              </div>
+              <div class="pic-back">
+                <p class="blessing-text"></p>
+                <a href="#" target="_blank" class="surprise-link"
+                  >🎁 查收惊喜</a
+                >
+              </div>
+            </div>
+          </div>
+          <h2>宿舍生物多样性<br />拓展者</h2>
+          <p>
+            床铺生物多样性长期领先<br />宿舍平均水平——<br />随机刷新小动物的每天<br />宿舍生态系统稳定运行中
+          </p>
+        </div>
+
+        <!-- 3 -->
+        <div class="card">
+          <div class="pic">
+            <div class="pic-flipper">
+              <div class="pic-front">
+                <img src="./3.png" alt="高兴模式" />
+              </div>
+              <div class="pic-back">
+                <p class="blessing-text"></p>
+                <a href="#" target="_blank" class="surprise-link"
+                  >🎁 查收惊喜</a
+                >
+              </div>
+            </div>
+          </div>
+          <h2>高兴模式</h2>
+          <p>快乐的时候，<br />周围空气都会变得比较好</p>
+        </div>
+
+        <!-- 4 -->
+        <div class="card">
+          <div class="pic">
+            <div class="pic-flipper">
+              <div class="pic-front">
+                <img src="./4.png" alt="运动充电模式" />
+              </div>
+              <div class="pic-back">
+                <p class="blessing-text"></p>
+                <a href="#" target="_blank" class="surprise-link"
+                  >🎁 查收惊喜</a
+                >
+              </div>
+            </div>
+          </div>
+          <h2>运动充电模式</h2>
+          <p>电量不足？<br />出去动一动就满了</p>
+        </div>
+
+        <!-- 5 (中心) -->
+        <div class="card birthday center-card">
+          <div class="pic">
+            <div class="pic-flipper">
+              <div class="pic-front">
+                <div class="badge">今日限定</div>
+                <img src="./5.png" alt="生日模式" />
+              </div>
+              <div class="pic-back">
+                <p class="blessing-text"></p>
+                <a href="#" target="_blank" class="surprise-link"
+                  >🎁 查收惊喜</a
+                >
+              </div>
+            </div>
+          </div>
+          <h2>生日模式</h2>
+          <p>今日限定：寿星形态</p>
+        </div>
+
+        <!-- 6 -->
+        <div class="card">
+          <div class="pic">
+            <div class="pic-flipper">
+              <div class="pic-front">
+                <img src="./6.png" alt="平静模式" />
+              </div>
+              <div class="pic-back">
+                <p class="blessing-text"></p>
+                <a href="#" target="_blank" class="surprise-link"
+                  >🎁 查收惊喜</a
+                >
+              </div>
+            </div>
+          </div>
+          <h2>平静模式</h2>
+          <p>情绪稳定，<br />节奏自成一派</p>
+        </div>
+
+        <!-- 7 -->
+        <div class="card">
+          <div class="pic">
+            <div class="pic-flipper">
+              <div class="pic-front">
+                <img src="./7.png" alt="世界记录者模式" />
+              </div>
+              <div class="pic-back">
+                <p class="blessing-text"></p>
+                <a href="#" target="_blank" class="surprise-link"
+                  >🎁 查收惊喜</a
+                >
+              </div>
+            </div>
+          </div>
+          <h2>世界记录者模式</h2>
+          <p>对美的本能感应</p>
+        </div>
+
+        <!-- 8 -->
+        <div class="card">
+          <div class="pic">
+            <div class="pic-flipper">
+              <div class="pic-front">
+                <img src="./8.png" alt="狂暴学习模式" />
+              </div>
+              <div class="pic-back">
+                <p class="blessing-text"></p>
+                <a href="#" target="_blank" class="surprise-link"
+                  >🎁 查收惊喜</a
+                >
+              </div>
+            </div>
+          </div>
+          <h2>狂暴学习模式</h2>
+          <p class="code">
+            if (!room.count(name))<br />return NOT_FOUND;<br />//
+            汤晴玥：查无此人<br />全世界倒数第一<br />不爱图书馆之人
+          </p>
+        </div>
+
+        <!-- 9 -->
+        <div class="card">
+          <div class="pic">
+            <div class="pic-flipper">
+              <div class="pic-front">
+                <img src="./9.png" alt="神格模式" />
+              </div>
+              <div class="pic-back">
+                <p class="blessing-text"></p>
+                <a href="#" target="_blank" class="surprise-link"
+                  >🎁 查收惊喜</a
+                >
+              </div>
+            </div>
+          </div>
+          <h2>神格模式</h2>
+          <p>
+            有些时刻已经不适合<br />用“室友”形容了，<br />更像让人自动切换成<br />仰慕视角的存在
+          </p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>制表人：</span>
+        <img src="./classIcon.png" alt="Icon" />
+      </footer>
+    </main>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const titleContainer = document.getElementById("title-container");
+        const subtitleContainer = document.getElementById("subtitle-container");
+        const cards = Array.from(document.querySelectorAll(".card"));
+        const reduceMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+
+        /* ========== 飘浮光点 ========== */
+        (function createFloaters() {
+          const layer = document.createElement("div");
+          layer.className = "floaters";
+          layer.setAttribute("aria-hidden", "true");
+          document.body.appendChild(layer);
+
+          const palette = [
+            "rgba(255,215,106,0.9)",
+            "rgba(255,120,120,0.85)",
+            "rgba(140,220,255,0.8)",
+            "rgba(180,255,200,0.8)",
+            "rgba(255,170,240,0.8)",
+            "rgba(255,255,255,0.85)",
+          ];
+
+          for (let i = 0; i < 16; i++) {
+            const dot = document.createElement("span");
+            dot.className = "floater";
+            const size = 4 + Math.random() * 12;
+            dot.style.setProperty("--s", size + "px");
+            dot.style.setProperty(
+              "--c",
+              palette[Math.floor(Math.random() * palette.length)],
+            );
+            dot.style.setProperty("--d", 14 + Math.random() * 16 + "s");
+            dot.style.setProperty("--delay", -(Math.random() * 26) + "s");
+            dot.style.setProperty("--dx", Math.random() * 160 - 80 + "px");
+            dot.style.left = Math.random() * 100 + "%";
+            layer.appendChild(dot);
+          }
+        })();
+
+        /* ========== 点击冒彩条：360° 均匀环形发射 ========== */
+        (function initConfetti() {
+          const colors = [
+            "#ff4d6d",
+            "#ffd76a",
+            "#84fab0",
+            "#8fd3f4",
+            "#a18cd1",
+            "#fbc2eb",
+            "#ff9a44",
+            "#ffffff",
+          ];
+
+          function spawnConfetti(x, y) {
+            if (reduceMotion) return;
+
+            /* 24 根，角度均分保证 360° 全覆盖，再叠加少量随机抖动 */
+            const count = 24;
+            const baseRot = Math.random() * Math.PI * 2;
+
+            for (let i = 0; i < count; i++) {
+              const piece = document.createElement("span");
+              piece.className = "confetti-piece";
+
+              const angle =
+                baseRot +
+                (Math.PI * 2 * i) / count +
+                (Math.random() - 0.5) * 0.3;
+              const dist = 70 + Math.random() * 110; // 环形飞行半径
+
+              /* 阶段一终点：纯 360° 环形，上下左右完全对称 */
+              const tx = Math.cos(angle) * dist;
+              const ty = Math.sin(angle) * dist;
+
+              /* 阶段二终点：继续沿原方向 + 重力下坠 */
+              const tx2 = tx * 1.35;
+              const ty2 = ty * 1.15 + 110 + Math.random() * 80;
+
+              piece.style.left = x + "px";
+              piece.style.top = y + "px";
+              piece.style.setProperty("--tx", tx.toFixed(1) + "px");
+              piece.style.setProperty("--ty", ty.toFixed(1) + "px");
+              piece.style.setProperty("--tx2", tx2.toFixed(1) + "px");
+              piece.style.setProperty("--ty2", ty2.toFixed(1) + "px");
+              piece.style.setProperty(
+                "--rot",
+                (Math.random() * 1080 - 540).toFixed(0) + "deg",
+              );
+              piece.style.width = (4 + Math.random() * 5).toFixed(1) + "px";
+              piece.style.height = (8 + Math.random() * 10).toFixed(1) + "px";
+              piece.style.background = colors[i % colors.length];
+              piece.style.animationDuration =
+                (1.1 + Math.random() * 0.7).toFixed(2) + "s";
+              piece.style.animationDelay =
+                (Math.random() * 0.05).toFixed(2) + "s";
+
+              /* 约三成做成小圆点，混搭更活泼 */
+              if (Math.random() < 0.3) {
+                piece.style.borderRadius = "50%";
+              }
+
+              document.body.appendChild(piece);
+              setTimeout(() => piece.remove(), 2200);
+            }
+          }
+
+          /* pointerdown 立即响应，且不干扰点击事件本身 */
+          document.addEventListener("pointerdown", (e) => {
+            if (e.pointerType === "mouse" && e.button !== 0) return; // 只处理左键
+            spawnConfetti(e.clientX, e.clientY);
+          });
+        })();
+
+        /* ========== 背景时不时下「一小会」蛋糕雨 ========== */
+        (function initCakeRain() {
+          const layer = document.createElement("div");
+          layer.className = "cake-rain";
+          layer.setAttribute("aria-hidden", "true");
+          document.body.appendChild(layer);
+
+          const cakes = ["🎂", "🍰", "🧁", "🎂", "🍰", "🎉"];
+
+          function spawnCake() {
+            const el = document.createElement("span");
+            el.className = "cake-drop";
+            el.textContent = cakes[Math.floor(Math.random() * cakes.length)];
+
+            el.style.left = Math.random() * 100 + "vw";
+            el.style.fontSize = (20 + Math.random() * 28).toFixed(0) + "px";
+            el.style.setProperty(
+              "--dx",
+              ((Math.random() - 0.5) * 200).toFixed(0) + "px",
+            );
+            el.style.setProperty(
+              "--rot",
+              ((Math.random() - 0.5) * 720).toFixed(0) + "deg",
+            );
+            el.style.animationDuration =
+              (3.4 + Math.random() * 2.4).toFixed(2) + "s";
+            el.style.opacity = (0.75 + Math.random() * 0.25).toFixed(2);
+
+            layer.appendChild(el);
+            el.addEventListener("animationend", () => el.remove(), {
+              once: true,
+            });
+          }
+
+          /* 一场小雨：持续 2.6~4.2 秒，期间持续飘落 */
+          function runCakeShower() {
+            if (reduceMotion) return;
+            const duration = 2600 + Math.random() * 1600;
+            const endedAt = performance.now() + duration;
+
+            const timer = setInterval(() => {
+              const now = performance.now();
+              if (now >= endedAt) {
+                clearInterval(timer);
+                return;
+              }
+              spawnCake();
+              /* 偶尔一次落两个，更有雨感 */
+              if (Math.random() < 0.35) spawnCake();
+            }, 130);
+          }
+
+          /* 随机间隔，隔一阵下一小会 */
+          function scheduleNext(delay) {
+            setTimeout(() => {
+              runCakeShower();
+              scheduleNext(8000 + Math.random() * 10000);
+            }, delay);
+          }
+
+          scheduleNext(3500);
+        })();
+
+        /* ========== 标题打字机 ========== */
+        const titleParts = [
+          { text: "居然", class: "white" },
+          { text: "这么可爱", class: "red" },
+        ];
+        const subtitleText = "——「汤晴玥」奶龙形态切换实录——";
+
+        function createSpans(parts) {
+          let spans = [];
+          parts.forEach((part) => {
+            for (let char of part.text) {
+              let span = document.createElement("span");
+              span.textContent = char;
+              if (part.class) span.className = part.class;
+              spans.push(span);
+            }
+          });
+          return spans;
+        }
+
+        const titleSpans = createSpans(titleParts);
+        const subSpans = createSpans([{ text: subtitleText }]);
+        const cursor = document.createElement("span");
+        cursor.className = "cursor";
+
+        let titleIdx = 0;
+        let subIdx = 0;
+
+        function typeTitle() {
+          if (titleIdx < titleSpans.length) {
+            titleContainer.appendChild(titleSpans[titleIdx]);
+            titleContainer.appendChild(cursor);
+            titleIdx++;
+            setTimeout(typeTitle, 120);
+          } else {
+            setTimeout(typeSubtitle, 500);
+          }
+        }
+
+        function typeSubtitle() {
+          if (subIdx < subSpans.length) {
+            subtitleContainer.appendChild(subSpans[subIdx]);
+            subtitleContainer.appendChild(cursor);
+            subIdx++;
+            setTimeout(typeSubtitle, 45);
+          } else {
+            setTimeout(() => {
+              cursor.style.display = "none";
+              cards.forEach((card, index) => {
+                setTimeout(() => {
+                  card.classList.add("show");
+                  if (index === cards.length - 1) {
+                    resetAutoFlipTimer();
+                  }
+                }, index * 80);
+              });
+            }, 500);
+          }
+        }
+
+        setTimeout(typeTitle, 400);
+
+        /* ========== 祝福语（已扩充，多行排版，WQSXT 字体渲染） ========== */
+        const blessings = [
+          "你大气却不张扬，\n羽翼丰畅所欲言。",
+          "你知道你和星星有什么区别吗？\n星星在天上，\n而你在我心里。",
+          "你曼妙的文笔\n就像莎士比亚再世。",
+          "你华丽的思想\n犹如居里夫人转世。",
+          "你精彩绝伦的策划，\n谁看了不会拍手叫好？",
+          "你妙语连珠的口才，\n谁听了不会拍手叫好？",
+          "你的才华\n就像毕加索般无与伦比。",
+          "噢！生日快乐，\n我亲爱的宝贝猪猪~",
+          "我看什么都像你。\n我看月亮像你，\n看星星也像你。",
+          "那些温柔冷清的光，\n都让我想起你。\n你就是我的白月光。",
+          "窝祝願妳嘚未來，\n前程似錦。\n!沖沖沖!",
+          "听我说。谢谢你，\n因为有你，羽翼更坚毅。",
+          "谢谢你，感谢有你，\n畅快又美丽。",
+          "我要谢谢你，\n因为有你，爱常伴身边。",
+          "谢谢你，感谢有你，\n幸福更灿烂。",
+          "今日份寿星已上线，\n请全体成员\n原地鼓掌三分钟。",
+          "奶龙形态加载完毕：\n可爱值 +∞\n战斗力 +999",
+          "如果可爱是一种罪，\n那你可能\n要判无期徒刑了。",
+          "你一笑，宿舍的灯\n都亮了一格——\n省电费第一人。",
+          "世界这么大，\n能和你同屋，\n是我的好运气。",
+          "愿你想要的都拥有，\n得不到的都释怀。",
+          "今天的你最大，\n连 Wi-Fi\n都得让你先连。",
+          "祝你暴富、暴瘦、暴美，\n但饭还是要\n按时吃的。",
+          "不开心的时候记得找我，\n我负责\n讲冷笑话。",
+          "愿你所求皆如愿，\n所行化坦途。",
+          "有些光是从人身上长出来的，\n你就是\n那一种。",
+          "生日快乐！\n新的一岁，\n继续可爱下去。",
+        ];
+
+        /* 每张卡片的流光配色，随机切换 */
+        const blessingThemes = [
+          "linear-gradient(90deg,#ff9a9e,#fecfef,#a18cd1,#fbc2eb,#8fd3f4,#84fab0,#ff9a9e)",
+          "linear-gradient(90deg,#ffd76a,#ff9a44,#ff6a88,#ffd76a)",
+          "linear-gradient(90deg,#84fab0,#8fd3f4,#a18cd1,#84fab0)",
+          "linear-gradient(90deg,#fbc2eb,#ff9a9e,#ffd76a,#fbc2eb)",
+          "linear-gradient(90deg,#ffffff,#ffd76a,#e02020,#ffffff)",
+        ];
+
+        const urls = [
+          "https://cloud.tsinghua.edu.cn/f/7c915671f9f04364bbf5/?dl=1",
+          "https://cloud.tsinghua.edu.cn/f/8110648a90064d9aa52c/?dl=1",
+          "https://cloud.tsinghua.edu.cn/f/e030680d7c374de7b68e/?dl=1",
+          "https://cloud.tsinghua.edu.cn/f/813c5a31e6c44dfebba0/?dl=1",
+          "https://cloud.tsinghua.edu.cn/f/0fb934477b184dd0a85e/?dl=1",
+        ];
+
+        let autoFlipTimer;
+        const AUTO_FLIP_DELAY = 10000;
+
+        function resetAutoFlipTimer() {
+          clearTimeout(autoFlipTimer);
+          const unflippedCards = cards.filter(
+            (c) => !c.classList.contains("flipped"),
+          );
+          if (unflippedCards.length === 0) return;
+
+          autoFlipTimer = setTimeout(() => {
+            const remaining = cards.filter(
+              (c) => !c.classList.contains("flipped"),
+            );
+            if (remaining.length > 0) {
+              const randomCard =
+                remaining[Math.floor(Math.random() * remaining.length)];
+              flipCard(randomCard, true);
+            }
+          }, AUTO_FLIP_DELAY);
+        }
+
+        /* ========== 翻转烟花 ========== */
+        function burst(card) {
+          const pic = card.querySelector(".pic");
+          if (!pic) return;
+          const colors = [
+            "#ffd76a",
+            "#ff6a88",
+            "#8fd3f4",
+            "#84fab0",
+            "#fbc2eb",
+            "#ffffff",
+          ];
+          const total = 14;
+          for (let i = 0; i < total; i++) {
+            const dot = document.createElement("span");
+            dot.className = "burst-dot";
+            const angle = (Math.PI * 2 * i) / total + Math.random() * 0.5;
+            const dist = 55 + Math.random() * 80;
+            dot.style.setProperty("--tx", Math.cos(angle) * dist + "px");
+            dot.style.setProperty("--ty", Math.sin(angle) * dist + "px");
+            dot.style.background = colors[i % colors.length];
+            dot.style.animationDelay = Math.random() * 0.08 + "s";
+            pic.appendChild(dot);
+            setTimeout(() => dot.remove(), 1000);
+          }
+        }
+
+        function flipCard(card, isAuto = false) {
+          if (card.classList.contains("flipped")) return;
+
+          card.classList.add("flipped");
+
+          /* 随机祝福语 + 随机配色 + 随机流光速度 */
+          const blessingEl = card.querySelector(".blessing-text");
+          blessingEl.textContent =
+            blessings[Math.floor(Math.random() * blessings.length)];
+          blessingEl.style.backgroundImage =
+            blessingThemes[Math.floor(Math.random() * blessingThemes.length)];
+          blessingEl.style.animationDuration =
+            (2.2 + Math.random() * 2.2).toFixed(2) + "s";
+
+          /* 随机惊喜链接（只写进 a，等用户自己点） */
+          const randomUrl = urls[Math.floor(Math.random() * urls.length)];
+          card.querySelector(".surprise-link").href = randomUrl;
+
+          burst(card);
+
+          if (isAuto) {
+            resetAutoFlipTimer();
+          }
+        }
+
+        cards.forEach((card) => {
+          card.addEventListener("click", (e) => {
+            /* 点到（或点到链接内任意元素）就交给链接自己处理 */
+            if (e.target.closest("a")) return;
+            if (card.classList.contains("flipped")) return;
+
+            flipCard(card, false);
+            resetAutoFlipTimer();
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
