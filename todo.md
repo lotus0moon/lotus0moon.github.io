@@ -3,9 +3,11 @@
   - correction book
   - better friends section
   - VIBE section
+  - swup
 - rebuild:
   -Baidu Tongji
   - valine?waline?
+  - jekyll-vite
 - decorate:
   - 图片圆角+阴影
   - change main font
