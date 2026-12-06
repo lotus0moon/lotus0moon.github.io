@@ -1,4 +1,5 @@
 - add:
+  - auto refresh
   - weather-adopting theme
   - correction book
   - better friends section
