@@ -3,7 +3,7 @@
  * 策略：导航 network-first（离线回退缓存的 index.html），静态资源 stale-while-revalidate。
  * 发布：改动资源后把 VERSION 加一，activate 时会清掉旧缓存。
  */
-const VERSION = 'eb-v2';
+const VERSION = 'eb-v3';
 const CACHE = `exam-breaker-${VERSION}`;
 const SHELL = ['./index.html', './manifest.webmanifest', './favicon.png', './icons/icon-192.png'];
 
@@ -34,6 +34,9 @@ self.addEventListener('fetch', (event) => {
 
   // 版本探针必须直连网络：一旦进缓存就永远发现不了新构建。
   if (url.pathname.endsWith('/version.json')) return;
+
+  // 天梯 API 必须直连：缓存会让登录态/榜单停在旧快照。
+  if (url.pathname.includes('/api/')) return;
 
   // 页面导航：先网络，失败时回退到缓存的应用壳。
   if (request.mode === 'navigate') {
